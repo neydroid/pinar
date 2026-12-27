@@ -1,44 +1,81 @@
-# Pinar
+<p align="center">
+  <img src="store/images/promo-marquee-1400x560.png" alt="Five sidebars with forest, night and temple backgrounds behind Pinar's pine icon" width="100%">
+</p>
 
-A Chrome side panel with spaces, nested groups and pinned tabs that stay when closed.
+<h1 align="center">Pinar</h1>
+
+<p align="center">
+  Spaces, nested groups and pinned tabs that stay when you close them.<br>
+  A sidebar for Chrome, in English and Spanish.
+</p>
+
+<p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
+
+## Close a pinned tab. It stays right here.
+
+Pin the pages you come back to. When you close one, it fades but keeps its place, and a click opens it again. Sort your pins into groups with colors and icons, and put groups inside groups.
+
+<img src="docs/images/pins.png" alt="Chrome with Pinar open: pinned pages in nested groups over a pine forest, with closed ones faded" width="100%">
+
+## A space for work, a space for the trip
+
+Each space has its own tabs, pins and look. Switch with a click or a shortcut.
+
+<img src="docs/images/spaces.png" alt="A space called Trip, with groups for places and where to stay, over pines at dusk" width="100%">
+
+## Sort your tabs, find any of them
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/organize.png" alt="Pinar suggests three groups for seven open tabs"></td>
+    <td width="50%"><img src="docs/images/search.png" alt="Searching for “trip” finds a space, pins and groups"></td>
+  </tr>
+  <tr>
+    <td valign="top"><b>Organize</b> suggests groups for your open tabs. Nothing moves until you save, and you can undo it.</td>
+    <td valign="top"><b>Search</b> finds tabs, pins, spaces and recently closed pages. It also takes commands, such as “close YouTube tabs”.</td>
+  </tr>
+</table>
+
+## Make it yours
+
+Choose from 34 illustrated scenes, eight gradients and 27 colors, or enter your own color.
+
+<img src="docs/images/scenes.png" alt="Twelve backgrounds, among them a pine grove, a jungle, Tikal, a lake with a volcano, a koi pond and a city at night" width="100%">
+
+## Also included
+
+- **Backup:** save everything to a file and restore it on any computer.
+- **Sync:** keep your spaces the same on your computers through your Google account. It is off until you turn it on.
+- **Recently closed:** every space remembers the tabs you closed in it.
+- **AI on your computer:** where Chrome's built-in model is available, Pinar can group tabs by topic, shorten long names, summarize pages and answer questions about a space.
 
 ## Install
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and choose the `extension` folder. Keep the folder where it is.
 
-To update, pull the changes and click the reload arrow on the extension's card.
+Pinar needs Chrome 123 or later.
 
-## Files
-In `extension/`:
+1. [Download the code](https://github.com/neydroid/pinar/archive/refs/heads/main.zip) and unzip it.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the `extension` folder. Keep that folder where it is.
 
-- `core.js`: the saved tree of spaces, groups and pins. No browser calls.
-- `art.js`: the gradients and the classic scenes, drawn in code. `pinar.js`: the pine forest. `scenes.js`: tech, sports and countries. `draw.js`: shapes they share.
-- `search.*`, `searchpage.js`: the quick search, in the sidebar and in the shortcut's popup.
-- `ai.js`: asks Chrome's on-device AI model. Nothing is sent to a server.
-- `organize.js`, `organizer.js`: suggests groups with that AI, or by site without it, and the sheet to review them.
-- `ask.js`: questions about a space, catching up and page summaries. `names.js`: shorter tab names.
-- `sort.js`: where a new tab belongs. `commands.js`: commands in plain words in the search.
-- `sync.js`: turns spaces into small pieces for Chrome's sync storage and merges what other computers changed.
-- `helper.js`: runs the names, sorting and summaries while the sidebar is open.
-- `icons.js`: icons for groups and pins, from Lucide, licensed in `LICENSE-lucide.txt`.
-- `ui.js`, `favicon.js`: small shared helpers.
-- `panel.js`, `panel.css`: draws the sidebar.
-- `settings.js`: the settings sheet. `welcome.*`: the page shown once after installing.
-- `_locales/`: the name and the short store text in English and Spanish. `lang.js`, `es.js`: the sidebar in Spanish. The English text in the code is the key; a text without Spanish shows in English.
-- `consent.*`: what the sidebar uses and the button that lets it start. Nothing is read or saved before that. `privacy.html`: the privacy policy.
-- `sidepanel.*`: connects the panel to the extension.
-- `background.js`: keeps the tree and Chrome's tabs in step.
+## Shortcuts
 
-Everything is stored in Chrome on this computer, and in the Google account's Chrome sync if that is turned on in the settings. Removing the extension deletes it, so save a backup first (••• next to the space's name).
-For a new version, change it in `manifest.json` and in `BUILD` in `background.js`.
-The store refuses the `key` line in `manifest.json` on a first upload. `store/build.sh` makes the store's zip without it. The line stays here because it keeps the id, and so the data, of a copy loaded by hand.
-The consent text, `privacy.html`, its copy in `docs/index.html` (published with GitHub Pages) and the store's privacy answers have to say the same thing. Change them together.
+| | Windows and Linux | Mac |
+|---|---|---|
+| Open or close the sidebar | <kbd>Alt</kbd> <kbd>S</kbd> | <kbd>Control</kbd> <kbd>S</kbd> |
+| Search | <kbd>Alt</kbd> <kbd>K</kbd> | <kbd>Control</kbd> <kbd>K</kbd> |
+| Next space | <kbd>Alt</kbd> <kbd>.</kbd> | <kbd>Control</kbd> <kbd>.</kbd> |
+| Previous space | <kbd>Alt</kbd> <kbd>,</kbd> | <kbd>Control</kbd> <kbd>,</kbd> |
 
-## Tests
-`npm install`, `npx playwright install chromium`, then `npm test`. They open a real Chromium window and use the extension in English and in Spanish. The Spanish test needs Chromium in Spanish: on Linux, run it with `LANGUAGE=es`.
+Change them, or add more, in `chrome://extensions/shortcuts`.
 
-## Release
-`npm run build` makes the zip for the Chrome Web Store in `dist/`. The store's images are in `store/images/`.
+## Privacy
+
+Pinar has no server, ads or tracking, and it does not look at your tabs until you agree. What it saves stays in Chrome. Read the [privacy policy](https://neydroid.github.io/pinar/).
+
+## Development
+
+[DEVELOPMENT.md](DEVELOPMENT.md) explains the files, the tests and how to make a release.
 
 ## License
-Pinar is free software under the [GNU General Public License, version 3](LICENSE). The icons in `extension/icons.js` are from [Lucide](https://lucide.dev), under the license in `extension/LICENSE-lucide.txt`.
+
+Pinar is free software under the [GNU General Public License, version 3](LICENSE). The icons for groups and pins are from [Lucide](https://lucide.dev), under [their own license](extension/LICENSE-lucide.txt).
