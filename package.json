@@ -1,0 +1,15 @@
+{
+  "name": "pinar",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:en && npm run test:es",
+    "test:en": "node tests/english.mjs",
+    "test:es": "node tests/spanish.mjs",
+    "build": "sh store/build.sh"
+  },
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  }
+}

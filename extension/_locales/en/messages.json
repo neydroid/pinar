@@ -1,0 +1,44 @@
+{
+  "name": {
+    "message": "Pinar: spaces and pinned tabs",
+    "description": "The name in Chrome and in the Chrome Web Store. 75 characters at most."
+  },
+  "summary": {
+    "message": "Spaces, nested groups and pinned tabs that stay when you close them.",
+    "description": "The short text in the store. 132 characters at most."
+  },
+  "open": {
+    "message": "Open Pinar",
+    "description": "The tooltip of the toolbar button."
+  },
+  "search": {
+    "message": "Search tabs, pins and spaces"
+  },
+  "nextSpace": {
+    "message": "Next space"
+  },
+  "previousSpace": {
+    "message": "Previous space"
+  },
+  "pinTab": {
+    "message": "Pin or unpin this tab"
+  },
+  "moveTab": {
+    "message": "Move this tab to another space or group"
+  },
+  "space1": {
+    "message": "Go to space 1"
+  },
+  "space2": {
+    "message": "Go to space 2"
+  },
+  "space3": {
+    "message": "Go to space 3"
+  },
+  "space4": {
+    "message": "Go to space 4"
+  },
+  "space5": {
+    "message": "Go to space 5"
+  }
+}

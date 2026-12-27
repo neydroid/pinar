@@ -1,0 +1,87 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_name__",
+  "short_name": "Pinar",
+  "version": "1.0.0",
+  "default_locale": "en",
+  "description": "__MSG_summary__",
+  "minimum_chrome_version": "123",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtx8xwb4aUXnQEhoKvoRTDgsqF0MSJBOuoAYitlqLpyslWTnlyaqlzjo3omYSTtzIUwEQbmMHCVm9sI1MZaP474UQCoDihzF8bxiCEj0pF2BIMdr+mCsIFvCCRTKelsRrI9zxiaIaV495M2DuRatY+Hg9bJG7cVsQSpUzoEYmJvFZ3U+5v3GPGtnyuEtOLLVN5spJHN6Qm3X4J3yEtBwKa9qnsRmLr5lwzdU4PNUY9PzvWxx8hoBBTB/OFTzMJBlUdJSgLluU0sTxK4nd5b0fYJs32sn3/d/dfnR+QgfdXOdTcuGBdR1uAsJLka8lxRIctM3xpQgbooRn8x8+VSRbhwIDAQAB",
+  "permissions": [
+    "tabs",
+    "tabGroups",
+    "sidePanel",
+    "storage",
+    "favicon",
+    "alarms",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "__MSG_open__"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": {
+        "default": "Alt+S",
+        "mac": "MacCtrl+S"
+      }
+    },
+    "search": {
+      "suggested_key": {
+        "default": "Alt+K",
+        "mac": "MacCtrl+K"
+      },
+      "description": "__MSG_search__"
+    },
+    "next-space": {
+      "suggested_key": {
+        "default": "Alt+Period",
+        "mac": "MacCtrl+Period"
+      },
+      "description": "__MSG_nextSpace__"
+    },
+    "prev-space": {
+      "suggested_key": {
+        "default": "Alt+Comma",
+        "mac": "MacCtrl+Comma"
+      },
+      "description": "__MSG_previousSpace__"
+    },
+    "pin-tab": {
+      "description": "__MSG_pinTab__"
+    },
+    "move-tab": {
+      "description": "__MSG_moveTab__"
+    },
+    "space-1": {
+      "description": "__MSG_space1__"
+    },
+    "space-2": {
+      "description": "__MSG_space2__"
+    },
+    "space-3": {
+      "description": "__MSG_space3__"
+    },
+    "space-4": {
+      "description": "__MSG_space4__"
+    },
+    "space-5": {
+      "description": "__MSG_space5__"
+    }
+  },
+  "optional_host_permissions": [
+    "<all_urls>"
+  ]
+}

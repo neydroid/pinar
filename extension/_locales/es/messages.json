@@ -1,0 +1,44 @@
+{
+  "name": {
+    "message": "Pinar: espacios y pestañas fijadas",
+    "description": "The name in Chrome and in the Chrome Web Store. 75 characters at most."
+  },
+  "summary": {
+    "message": "Espacios, grupos dentro de grupos y pestañas fijadas que se quedan en la barra lateral cuando las cierras.",
+    "description": "The short text in the store. 132 characters at most."
+  },
+  "open": {
+    "message": "Abrir Pinar",
+    "description": "The tooltip of the toolbar button."
+  },
+  "search": {
+    "message": "Buscar pestañas, fijadas y espacios"
+  },
+  "nextSpace": {
+    "message": "Espacio siguiente"
+  },
+  "previousSpace": {
+    "message": "Espacio anterior"
+  },
+  "pinTab": {
+    "message": "Fijar o soltar esta pestaña"
+  },
+  "moveTab": {
+    "message": "Mover esta pestaña a otro espacio o grupo"
+  },
+  "space1": {
+    "message": "Ir al espacio 1"
+  },
+  "space2": {
+    "message": "Ir al espacio 2"
+  },
+  "space3": {
+    "message": "Ir al espacio 3"
+  },
+  "space4": {
+    "message": "Ir al espacio 4"
+  },
+  "space5": {
+    "message": "Ir al espacio 5"
+  }
+}
