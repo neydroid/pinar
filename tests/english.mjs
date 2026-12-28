@@ -37,6 +37,28 @@ await send({ op: 'newSpace', name: 'Trip', color: 'green' }); await wait(600);
 ok((await send({ op: 'view' })).spaces.length === 2, 'adds a space');
 const b = await send({ op: 'export' });
 ok(b.spaces.length === 2, 'exports a backup');
+// Pasting a list of links into a group
+await side.bringToFront(); await wait(400);
+const trip = (await send({ op: 'view' })).cur, g = await send({ op: 'newGroup', name: 'Reading', color: 'blue', icon: 'folder', to: { space: trip } }); await wait(400);
+const inGroup = async () => (await send({ op: 'view' })).spaces.find(s => s.id === trip).items.find(n => n.id === g.id)?.items || [];
+const paste = async text => { await side.bringToFront(); await side.locator(`.row[data-id="${g.id}"]`).click({ button: 'right' }); await side.locator('.pop button', { hasText: 'Paste a list of links' }).click(); await side.fill('.pop textarea', text); };
+await paste('Nothing to see'); ok(/no links/.test(await side.locator('#count').innerText()) && await side.locator('.pop .ok').isDisabled(), 'text without links cannot be added');
+await side.keyboard.press('Escape');
+await paste('# Reading\nhttp://fieldnotes.test/launch\nhttp://fieldnotes.test/launch\n- [The [draft] palette](http://palette.test/home)\nhttps://en.wikipedia.org/wiki/Pine_(tree)\nIcons - http://palette.test/icons\n');
+ok(/^4 new links\.$/.test(await side.locator('#count').innerText()), 'counts the links', await side.locator('#count').innerText());
+await side.screenshot({ path: 'paste.png' });
+const tabsNow = ctx.pages().length; await side.click('.pop .ok'); await wait(600);
+let list = await inGroup();
+ok(list.map(p => p.title).join() === 'fieldnotes.test/launch,The [draft] palette,en.wikipedia.org/wiki/Pine_(tree),Icons' && list[2].url.endsWith('Pine_(tree)'), 'adds them in order with their titles', list.map(p => p.title).join(' | '));
+ok(ctx.pages().length === tabsNow && await side.locator('.kids .row.shut').count() === 4, 'they stay closed');
+await side.screenshot({ path: 'pasted.png' });
+await paste('http://palette.test/home\nhttp://palette.test/new'); ok(/1 new link\. 1 is already here\./.test(await side.locator('#count').innerText()), 'skips what is already there');
+await side.click('.pop .ok'); await wait(400); ok((await inGroup()).length === 5, 'adds only the new one');
+await side.click('.toast [data-do=undo]'); await wait(400); ok((await inGroup()).length === 4, 'undo takes them out');
+await side.locator('.kids .row .go').first().click(); await wait(1200);
+list = await inGroup(); ok(list[0].title !== 'fieldnotes.test/launch' && !list[0].fresh, 'a link without a title takes its page’s when opened', list[0].title);
+await side.bringToFront(); await side.locator('[data-do=menuSpace]').click(); await side.locator('.pop button', { hasText: 'Paste a list of links' }).click(); await side.fill('.pop textarea', 'palette.test/loose'); await side.click('.pop .ok'); await wait(400);
+ok((await send({ op: 'view' })).spaces.find(s => s.id === trip).items.some(n => n.url === 'https://palette.test/loose'), 'also pastes straight into the space');
 // Settings
 await side.bringToFront(); await side.locator('[data-do=menuSpace]').click(); await side.locator('.pop button', { hasText: 'Settings' }).click(); await wait(500);
 const text = await side.locator('.pop').innerText();

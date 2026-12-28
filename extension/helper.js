@@ -25,7 +25,7 @@ export async function helper({ send, act, redraw }) {
   }
   async function name(v) {
     if (naming || !ready) return;
-    const list = [...new Set([...v.tabs, ...v.pins].filter(t => !t.named).map(t => tidyName(t.title, t.url)).filter(t => t.length > LONG && !short[t] && !failed.has(t)))].slice(0, 8);
+    const list = [...new Set([...v.tabs, ...v.pins].filter(t => !t.named && !t.fresh).map(t => tidyName(t.title, t.url)).filter(t => t.length > LONG && !short[t] && !failed.has(t)))].slice(0, 8);
     if (!list.length) return;
     naming = true;
     try {

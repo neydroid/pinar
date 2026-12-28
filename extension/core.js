@@ -1,6 +1,6 @@
 // Shared data model: spaces hold a tree of pins and groups. No browser calls here.
 import { ICONS } from './icons.js';
-import { T } from './lang.js';
+import { T, Tn } from './lang.js';
 
 export const COLORS = {
   blue: '#2f6bff', orange: '#ff6f52', yellow: '#f5bd1f', cyan: '#12a594', pink: '#e0569b',
@@ -55,6 +55,40 @@ export function cleanUrl(text) {
   try { const x = new URL(u); return /^(javascript|data|blob|about):$/.test(x.protocol) || (/^https?:$/.test(x.protocol) && !x.hostname) ? '' : x.href; } catch { return ''; }
 }
 
+// A link as it is shown until its page gives a title: "github.com/neydroid".
+export const bareUrl = url => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+// Finds the links in pasted text: [{ url, title }], each link once, with an empty title if the text has none.
+// A line can be a plain link, Markdown ("- [Title](link)") or a title next to its link. Lines without a link are skipped.
+export function readLinks(text) {
+  const out = new Map();
+  const add = (link, name) => {
+    const url = cleanUrl(link), title = String(name ?? '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    if (!/^(https?|file|chrome):/.test(url)) return;
+    const real = /[\p{L}\p{N}]/u.test(title) && cleanUrl(title) !== url ? title : ''; // Some lists repeat the link as its title.
+    if (!out.get(url)) out.set(url, real);
+  };
+  for (const raw of String(text ?? '').split(/\r\n?|\n/)) {
+    const line = raw.trim().replace(/^(?:[-*+•]|\d+[.)])\s+/, '').replace(/^\[[ x]\]\s+/i, '');
+    const marked = [...line.matchAll(/\[(.*?)\]\(\s*<?((?:[^\s()<>]|\([^\s()]*\))+)>?(?:\s+"[^"]*")?\s*\)/g)];
+    if (marked.length) { for (const [, name, link] of marked) add(link, name.replace(/\\([^\p{L}\p{N}\s])/gu, '$1')); continue; }
+    const links = [...line.matchAll(/(?:https?|file|chrome):\/\/(?:(?![,;](?:https?|file|chrome):\/\/)[^\s<>"])+/gi)].map(([found]) => {
+      let link = found.replace(/[.,;:!?'\]]+$/, '');
+      while (link.endsWith(')') && link.split(')').length > link.split('(').length) link = link.slice(0, -1); // "(see https://a.com)", but not ".../Pine_(tree)".
+      return [link, found];
+    });
+    if (links.length === 1) add(links[0][0], line.replace(links[0][1], ' ').replace(/^[\s\-–—|:,;"'<>()[\]]+|[\s\-–—|:,;"'<>([\]]+$/g, ''));
+    else if (links.length) links.forEach(([l]) => add(l));
+    else if (/^[^\s/?#:@]+\.[^\s/?#:@]+(:\d+)?([/?#]|$)/.test(line)) add(line); // "github.com/neydroid"
+  }
+  return [...out].map(([url, title]) => ({ url, title }));
+}
+// Of those, the ones that are not yet right inside `items`.
+export function newLinks(links, items) {
+  const have = new Set(items.filter(n => !n.items).map(p => cleanUrl(p.url)));
+  return links.filter(l => !have.has(l.url));
+}
+
 // Everything but the tabs that were sorted into groups on their own. Those leave the list when they close.
 export const lasting = items => items.filter(n => !n.temp).map(n => (n.items ? { ...n, items: lasting(n.items) } : n));
 
@@ -74,7 +108,7 @@ export function readBackup(text) {
       return deep > 40 ? [] : [{ id: id(n.id), name: str(n.name, 60) || 'Group', color: color(n.color, 'grey'), icon: Object.hasOwn(ICONS, n.icon) ? n.icon : 'folder', open: !!n.open, items: n.items.flatMap(k => node(k, deep + 1)) }];
     }
     const url = typeof n.url === 'string' && cleanUrl(n.url) ? n.url : '';
-    return url ? [{ id: id(n.id), title: str(n.title, 300) || url, url, ...(cleanMark(n.mark) ? { mark: cleanMark(n.mark) } : {}), ...(n.named === true ? { named: true } : {}) }] : [];
+    return url ? [{ id: id(n.id), title: str(n.title, 300) || url, url, ...(cleanMark(n.mark) ? { mark: cleanMark(n.mark) } : {}), ...(n.named === true ? { named: true } : {}), ...(n.fresh === true ? { fresh: true } : {}) }] : [];
   };
   const spaces = [];
   for (const s of d.spaces) {
@@ -153,8 +187,15 @@ export function change(S, m) {
       if (!moved) return { ok: true };
       p.url = url;
       // The old page's title no longer fits. Show the address until the new page opens and gives its own.
-      if (kept) { p.title = url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''); p.fresh = true; delete p.named; } else delete p.fresh;
+      if (kept) { p.title = bareUrl(url); p.fresh = true; delete p.named; } else delete p.fresh;
       return { ok: true, toast: T('Link updated') };
+    }
+    case 'addLinks': { // A pasted list becomes closed pins, in its order.
+      const into = m.to.parent ? find(S, m.to.parent)?.node.items : spaceOf(S, m.to.space)?.items;
+      const list = into ? newLinks(readLinks(m.text), into) : [];
+      if (!list.length) return {};
+      for (const { url, title } of list) insert(S, { id: uid(), title: title || bareUrl(url), url, ...(title ? {} : { fresh: true }) }, m.to);
+      return { ok: true, toast: Tn(list.length, '{0} link added', '{0} links added') };
     }
     case 'toggle':
       if (!f) return {};

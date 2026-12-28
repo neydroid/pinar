@@ -46,6 +46,7 @@ Elige entre 34 escenas ilustradas, ocho degradados y 27 colores, o escribe tu pr
 
 - **Respaldo:** guarda todo en un archivo y restáuralo en cualquier computadora.
 - **Sincronización:** mantén iguales tus espacios en tus computadoras con tu cuenta de Google. Está apagada hasta que la activas.
+- **Pegar una lista de enlaces:** convierte una lista de direcciones, simple o en Markdown, en páginas fijadas dentro de un grupo.
 - **Cerradas hace poco:** cada espacio recuerda las pestañas que cerraste en él.
 - **IA en tu computadora:** donde está disponible el modelo integrado de Chrome, Pinar puede agrupar pestañas por tema, acortar nombres largos, resumir páginas y responder preguntas sobre un espacio.
 

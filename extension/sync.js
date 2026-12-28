@@ -12,7 +12,7 @@ import { find, groupsIn, insert, lasting, pinsIn, readBackup, spaceOf, uniqueNam
 const PIECE = 7000;
 const bare = items => items.map(n => (n.items
   ? { id: n.id, name: n.name, color: n.color, icon: n.icon, items: bare(n.items) } // Whether a group is open is each computer's own business.
-  : { id: n.id, title: n.title, url: n.url, ...(n.mark ? { mark: n.mark } : {}), ...(n.named ? { named: true } : {}) }));
+  : { id: n.id, title: n.title, url: n.url, ...(n.mark ? { mark: n.mark } : {}), ...(n.named ? { named: true } : {}), ...(n.fresh ? { fresh: true } : {}) }));
 const body = s => JSON.stringify({ id: s.id, name: s.name, color: s.color, art: s.art, solid: s.solid, items: bare(lasting(s.items)) });
 function sum(text) { // A short checksum (FNV-1a, twice).
   let a = 0x811c9dc5, b = 0x1234567;

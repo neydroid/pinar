@@ -3,7 +3,7 @@
 // view = { cur, spaces, open: { pinId: true }, act: id | null, tabs: [{ id, title, url, icon, c }],
 //          side: 'left' | 'right' | undefined, wantSide: the side to suggest moving to,
 //          prefs, short: { long name: short name }, closed: [{ id, title, url, icon, at, idle }], media: [{ id, title, url, icon, muted, paused }] }
-import { COLORS, MORE, find, pinsIn, groupsIn, hex, parseHex, isColor, inkOn, readsDark, cleanUrl, oneEmoji } from './core.js';
+import { COLORS, MORE, find, pinsIn, groupsIn, hex, parseHex, isColor, inkOn, readsDark, cleanUrl, oneEmoji, readLinks, newLinks } from './core.js';
 import { ICONS, ICON_INFO } from './icons.js';
 import { ARTS, backdrop } from './art.js';
 import { badge, esc, svg, icon, mendIcons, P } from './ui.js';
@@ -176,6 +176,33 @@ ${host ? btn(m.paused ? 'play' : 'pause', m.id, m.paused ? T('Play') : T('Pause'
     press();
     grid.reveal();
     name.select();
+  }
+  // A box for a list of links. Each one becomes a pin in the group, or in the space when there is no `parent`.
+  function pasteLinks(parent) {
+    const to = { space: V.cur, parent }, into = parent ? find(V, parent).node : space();
+    pop.onclick = null;
+    pop.classList.add('sheet');
+    pop.innerHTML = `<form><label class="paste">${T('Paste links into {0}', esc(into.name))}<textarea name="text" placeholder="https://…" autocomplete="off" spellcheck="false" aria-describedby="count"></textarea></label>
+<p id="count" role="status"></p><div class="end"><button type="button" class="no">${T('Cancel')}</button><button class="ok">${T('Add')}</button></div></form>`;
+    const form = pop.firstChild, { text } = form.elements, count = form.querySelector('#count'), ok = form.querySelector('.ok');
+    let fresh = 0;
+    text.oninput = () => {
+      const links = readLinks(text.value), had = links.length - (fresh = newLinks(links, into.items).length);
+      count.textContent = !text.value.trim() ? T('One link per line. Markdown lists work too, and keep their titles.') : !links.length ? T('There are no links in this text.')
+        : [fresh && Tn(fresh, '{0} new link.', '{0} new links.'), had && Tn(had, '{0} is already here.', '{0} are already here.')].filter(Boolean).join(' ');
+      ok.disabled = !fresh;
+    };
+    form.querySelector('.no').onclick = shut;
+    form.onsubmit = e => {
+      e.preventDefault();
+      if (!fresh) return;
+      const m = { op: 'addLinks', to, text: text.value };
+      shut();
+      act(m);
+    };
+    text.oninput();
+    place({ x: 0, y: 0 });
+    text.focus();
   }
   // Every color on offer: Chrome's nine, the extra ones, then custom colors already used somewhere.
   function swatches() {
@@ -397,7 +424,7 @@ ${customRow(`<label class="full"><input type="checkbox" name="solid">${T('Full c
     }
     return menu([
       [T('Edit name, color, icon'), () => groupSheet({ id, title: T('Edit group'), name: n.name, color: n.color, icon: n.icon, ok: r => act({ op: 'editGroup', id, ...r }) })],
-      [T('New group inside'), () => newGroup(id)], [T('Move to…'), () => moveMenu(kind, id, at)],
+      [T('New group inside'), () => newGroup(id)], [T('Paste a list of links'), () => pasteLinks(id)], [T('Move to…'), () => moveMenu(kind, id, at)],
       ...(pinsIn(n.items).length ? [null, [T('Open all'), () => act({ op: 'openAll', id })], [T('Close all'), () => act({ op: 'closeAll', id })]] : []),
       null, [T('Ungroup, keep its pins'), () => act({ op: 'ungroup', id })], [T('Delete with its pins'), () => act({ op: 'remove', id })],
     ], at);
@@ -425,7 +452,7 @@ ${customRow(`<label class="full"><input type="checkbox" name="solid">${T('Full c
     } else if (d === 'menuSpace') {
       const s = space();
       menu([[T('Edit name and background'), () => spaceSheet({ id: s.id, art: s.art, solid: s.solid, title: T('Edit space'), name: s.name, color: s.color, ok: x => act({ op: 'editSpace', id: s.id, ...x }) })],
-        [T('New group'), () => newGroup(null)],
+        [T('New group'), () => newGroup(null)], [T('Paste a list of links'), () => pasteLinks()],
         ...(host ? [null, [T('Catch me up'), () => askSpace(true), svg(ICONS.sparkles)], [T('Ask this space…'), () => askSpace(false), svg(ICONS.sparkles)], null] : []), [T('Settings'), () => openSettings(at)], ...(V.spaces.length > 1 ? [null, [T('Delete space'), () => act({ op: 'removeSpace', id: s.id })]] : [])], at);
     } else act({ op: d, id });
   });
