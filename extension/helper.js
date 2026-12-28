@@ -1,5 +1,6 @@
 // Quiet work the sidebar does with the tabs it shows: sorting new ones, shortening long names and summaries.
 import { aiStatus } from './ai.js';
+import { bareUrl } from './core.js';
 import { summarize } from './ask.js';
 import { LONG, shorten, tidyName } from './names.js';
 import { byTopic, bySite, isSearch } from './sort.js';
@@ -25,7 +26,7 @@ export async function helper({ send, act, redraw }) {
   }
   async function name(v) {
     if (naming || !ready) return;
-    const list = [...new Set([...v.tabs, ...v.pins].filter(t => !t.named && !t.fresh).map(t => tidyName(t.title, t.url)).filter(t => t.length > LONG && !short[t] && !failed.has(t)))].slice(0, 8);
+    const list = [...new Set([...v.tabs, ...v.pins].filter(t => !t.named && !(t.fresh && t.title === bareUrl(t.url))).map(t => tidyName(t.title, t.url)).filter(t => t.length > LONG && !short[t] && !failed.has(t)))].slice(0, 8);
     if (!list.length) return;
     naming = true;
     try {

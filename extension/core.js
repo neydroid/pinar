@@ -194,9 +194,16 @@ export function change(S, m) {
       const into = m.to.parent ? find(S, m.to.parent)?.node.items : spaceOf(S, m.to.space)?.items;
       const list = into ? newLinks(readLinks(m.text), into) : [];
       if (!list.length) return {};
-      for (const { url, title } of list) insert(S, { id: uid(), title: title || bareUrl(url), url, ...(title ? {} : { fresh: true }) }, m.to);
-      return { ok: true, toast: Tn(list.length, '{0} link added', '{0} links added') };
+      const pins = list.map(({ url, title }) => ({ id: uid(), title: title || bareUrl(url), url, ...(title ? {} : { fresh: true }) }));
+      for (const p of pins) insert(S, p, m.to);
+      return { ok: true, pins, toast: Tn(list.length, '{0} link added', '{0} links added') };
     }
+    case 'named': // Titles read from pages that were not opened. Opening one still updates its title.
+      for (const x of m.list) {
+        const p = find(S, x.id)?.node, title = String(x.title ?? '').trim().slice(0, 300);
+        if (p?.fresh && p.url === x.url && title) p.title = title;
+      }
+      return { ok: true };
     case 'toggle':
       if (!f) return {};
       f.node.open = !f.node.open;

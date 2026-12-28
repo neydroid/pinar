@@ -18,7 +18,7 @@ import { T, Tn, setLang, spanish } from './lang.js';
 import { ICONS_ES } from './es.js';
 
 // `host`, if given, turns on organizing tabs and the settings that need the browser:
-//   { save(), pick(), shortcuts(), changeShortcuts(), canRead(), allowRead(on), welcome(), summary(tab, signal) }. pick() resolves to a checked backup.
+//   { save(), pick(), shortcuts(), changeShortcuts(), canRead(), allowRead(on), lookUp(pins), welcome(), summary(tab, signal) }. pick() resolves to a checked backup.
 const plain = s => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 export function mount(root, send, host) {
   root.classList.add('sb');
@@ -177,14 +177,23 @@ ${host ? btn(m.paused ? 'play' : 'pause', m.id, m.paused ? T('Play') : T('Pause'
     grid.reveal();
     name.select();
   }
+  // Gets the names and icons that pins still miss. `asked`: from the menu, so it also says when there is nothing to do.
+  async function fill(pins, asked) {
+    if (asked) note(T('Getting names and icons…'));
+    const { n, bad } = await host.lookUp(pins);
+    while (!asked && bad && !toast.hidden) await new Promise(r => { setTimeout(r, 500); }); // Leave Undo in reach.
+    if (bad) note(Tn(bad, '{0} page didn’t give its name. It gets one when you open it.', '{0} pages didn’t give their names. They get one when you open them.'));
+    else if (asked) note(n ? T('Names and icons are ready.') : T('Nothing is missing here.'));
+  }
+  const fillFrom = items => Promise.resolve(host.allowRead(true)).then(yes => (yes ? fill(pinsIn(items), true) : note(T('Without that permission, names and icons load when you open each page.')))).catch(console.error);
   // A box for a list of links. Each one becomes a pin in the group, or in the space when there is no `parent`.
   function pasteLinks(parent) {
     const to = { space: V.cur, parent }, into = parent ? find(V, parent).node : space();
     pop.onclick = null;
     pop.classList.add('sheet');
     pop.innerHTML = `<form><label class="paste">${T('Paste links into {0}', esc(into.name))}<textarea name="text" placeholder="https://…" autocomplete="off" spellcheck="false" aria-describedby="count"></textarea></label>
-<p id="count" role="status"></p><div class="end"><button type="button" class="no">${T('Cancel')}</button><button class="ok">${T('Add')}</button></div></form>`;
-    const form = pop.firstChild, { text } = form.elements, count = form.querySelector('#count'), ok = form.querySelector('.ok');
+<p id="count" role="status"></p>${host ? `<label class="set"><span><b>${T('Get names and icons')}</b><small>${T('Visits each new link once, without opening a tab. Chrome may ask you to allow it.')}</small></span><input type="checkbox" role="switch" name="look" checked></label>` : ''}<div class="end"><button type="button" class="no">${T('Cancel')}</button><button class="ok">${T('Add')}</button></div></form>`;
+    const form = pop.firstChild, { text, look } = form.elements, count = form.querySelector('#count'), ok = form.querySelector('.ok');
     let fresh = 0;
     text.oninput = () => {
       const links = readLinks(text.value), had = links.length - (fresh = newLinks(links, into.items).length);
@@ -196,9 +205,9 @@ ${host ? btn(m.paused ? 'play' : 'pause', m.id, m.paused ? T('Play') : T('Pause'
     form.onsubmit = e => {
       e.preventDefault();
       if (!fresh) return;
-      const m = { op: 'addLinks', to, text: text.value };
+      const m = { op: 'addLinks', to, text: text.value }, allowed = look?.checked && host.allowRead(true); // Chrome's question has to come straight from the click.
       shut();
-      act(m);
+      act(m).then(async r => { if (r?.pins && await allowed) await fill(r.pins); }).catch(console.error);
     };
     text.oninput();
     place({ x: 0, y: 0 });
@@ -424,7 +433,7 @@ ${customRow(`<label class="full"><input type="checkbox" name="solid">${T('Full c
     }
     return menu([
       [T('Edit name, color, icon'), () => groupSheet({ id, title: T('Edit group'), name: n.name, color: n.color, icon: n.icon, ok: r => act({ op: 'editGroup', id, ...r }) })],
-      [T('New group inside'), () => newGroup(id)], [T('Paste a list of links'), () => pasteLinks(id)], [T('Move to…'), () => moveMenu(kind, id, at)],
+      [T('New group inside'), () => newGroup(id)], [T('Paste a list of links'), () => pasteLinks(id)], ...(host && pinsIn(n.items).length ? [[T('Get names and icons'), () => fillFrom(n.items)]] : []), [T('Move to…'), () => moveMenu(kind, id, at)],
       ...(pinsIn(n.items).length ? [null, [T('Open all'), () => act({ op: 'openAll', id })], [T('Close all'), () => act({ op: 'closeAll', id })]] : []),
       null, [T('Ungroup, keep its pins'), () => act({ op: 'ungroup', id })], [T('Delete with its pins'), () => act({ op: 'remove', id })],
     ], at);
@@ -452,7 +461,7 @@ ${customRow(`<label class="full"><input type="checkbox" name="solid">${T('Full c
     } else if (d === 'menuSpace') {
       const s = space();
       menu([[T('Edit name and background'), () => spaceSheet({ id: s.id, art: s.art, solid: s.solid, title: T('Edit space'), name: s.name, color: s.color, ok: x => act({ op: 'editSpace', id: s.id, ...x }) })],
-        [T('New group'), () => newGroup(null)], [T('Paste a list of links'), () => pasteLinks()],
+        [T('New group'), () => newGroup(null)], [T('Paste a list of links'), () => pasteLinks()], ...(host && pinsIn(s.items).length ? [[T('Get names and icons'), () => fillFrom(s.items)]] : []),
         ...(host ? [null, [T('Catch me up'), () => askSpace(true), svg(ICONS.sparkles)], [T('Ask this space…'), () => askSpace(false), svg(ICONS.sparkles)], null] : []), [T('Settings'), () => openSettings(at)], ...(V.spaces.length > 1 ? [null, [T('Delete space'), () => act({ op: 'removeSpace', id: s.id })]] : [])], at);
     } else act({ op: d, id });
   });

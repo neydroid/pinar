@@ -9,7 +9,7 @@ export function consent(el, agree) {
 <ul><li><b>${T('Your open and recently closed tabs:')}</b> ${T('their titles, addresses and icons, to list, group, search and reopen them.')}</li>
 <li><b>${T('What you make here:')}</b> ${T('spaces, groups, pins and settings.')}</li></ul>
 <p>${T('This is saved in Chrome on this computer. When Chrome’s own AI is available, it shortens long names here, without sending them anywhere.')}</p>
-<p><b>${T('Off until you turn them on:')}</b> ${T('access to pages, for summaries, answers and pausing videos, and syncing through your Google account.')}</p>
+<p><b>${T('Off until you turn them on:')}</b> ${T('access to pages, for summaries, answers, pausing videos and the names and icons of links you paste, and syncing through your Google account.')}</p>
 <p>${T('The developer receives nothing. There are no ads and no tracking.')}</p>
 <button type="button" class="agree">${T('Agree and start')}</button>
 <p class="fine">${T('Until you agree, it doesn’t look at your tabs.')} <a href="privacy.html#${T('en')}" target="_blank">${T('Privacy policy')}</a></p>`;

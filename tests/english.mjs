@@ -2,7 +2,7 @@ import './sites.mjs';
 import { EXT, launch, wait } from './launch.mjs';
 let bad = 0;
 const ok = (c, t, x = '') => { console.log(c ? 'ok  ' : 'FAIL', t, x); if (!c) bad++; };
-const { ctx, sw, id } = await launch(EXT, { extra: ['--host-resolver-rules=MAP *.test 127.0.0.1:8099'] });
+const { ctx, sw, id } = await launch(EXT, { extra: [`--host-resolver-rules=MAP *.test 127.0.0.1:${process.env.P || 8099}`] });
 const errors = [];
 ctx.on('weberror', e => errors.push(e.error().message));
 sw.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -41,7 +41,7 @@ ok(b.spaces.length === 2, 'exports a backup');
 await side.bringToFront(); await wait(400);
 const trip = (await send({ op: 'view' })).cur, g = await send({ op: 'newGroup', name: 'Reading', color: 'blue', icon: 'folder', to: { space: trip } }); await wait(400);
 const inGroup = async () => (await send({ op: 'view' })).spaces.find(s => s.id === trip).items.find(n => n.id === g.id)?.items || [];
-const paste = async text => { await side.bringToFront(); await side.locator(`.row[data-id="${g.id}"]`).click({ button: 'right' }); await side.locator('.pop button', { hasText: 'Paste a list of links' }).click(); await side.fill('.pop textarea', text); };
+const paste = async text => { await side.bringToFront(); await side.locator(`.row[data-id="${g.id}"]`).click({ button: 'right' }); await side.locator('.pop button', { hasText: 'Paste a list of links' }).click(); await side.fill('.pop textarea', text); await side.locator('.pop input[name=look]').uncheck({ force: true }); }; // Chrome's question would block the test. See lookup.mjs.
 await paste('Nothing to see'); ok(/no links/.test(await side.locator('#count').innerText()) && await side.locator('.pop .ok').isDisabled(), 'text without links cannot be added');
 await side.keyboard.press('Escape');
 await paste('# Reading\nhttp://fieldnotes.test/launch\nhttp://fieldnotes.test/launch\n- [The [draft] palette](http://palette.test/home)\nhttps://en.wikipedia.org/wiki/Pine_(tree)\nIcons - http://palette.test/icons\n');
@@ -57,7 +57,7 @@ await side.click('.pop .ok'); await wait(400); ok((await inGroup()).length === 5
 await side.click('.toast [data-do=undo]'); await wait(400); ok((await inGroup()).length === 4, 'undo takes them out');
 await side.locator('.kids .row .go').first().click(); await wait(1200);
 list = await inGroup(); ok(list[0].title !== 'fieldnotes.test/launch' && !list[0].fresh, 'a link without a title takes its page’s when opened', list[0].title);
-await side.bringToFront(); await side.locator('[data-do=menuSpace]').click(); await side.locator('.pop button', { hasText: 'Paste a list of links' }).click(); await side.fill('.pop textarea', 'palette.test/loose'); await side.click('.pop .ok'); await wait(400);
+await side.bringToFront(); await side.locator('[data-do=menuSpace]').click(); await side.locator('.pop button', { hasText: 'Paste a list of links' }).click(); await side.fill('.pop textarea', 'palette.test/loose'); await side.locator('.pop input[name=look]').uncheck({ force: true }); await side.click('.pop .ok'); await wait(400);
 ok((await send({ op: 'view' })).spaces.find(s => s.id === trip).items.some(n => n.url === 'https://palette.test/loose'), 'also pastes straight into the space');
 // Settings
 await side.bringToFront(); await side.locator('[data-do=menuSpace]').click(); await side.locator('.pop button', { hasText: 'Settings' }).click(); await wait(500);

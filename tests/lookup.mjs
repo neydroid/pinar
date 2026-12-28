@@ -1,0 +1,78 @@
+// Names and icons of pasted links. Uses a copy of the extension that may already read pages, because a test cannot answer Chrome's question.
+import http from 'node:http';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { EXT, launch, wait } from './launch.mjs';
+const P = +(process.env.P || 8099), PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAIAAAAmkwkpAAAAEElEQVR4nGMQaPgARwzEcQBiUhgBrsojNwAAAABJRU5ErkJggg==', 'base64');
+const SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8" fill="red"/></svg>', hits = {};
+let most = 0, now = 0;
+http.createServer(async (q, r) => {
+  const host = q.headers.host.split(':')[0], at = host + q.url, html = (body, type = 'text/html; charset=utf-8', code = 200) => { r.writeHead(code, { 'content-type': type }); r.end(body); };
+  hits[at] = (hits[at] || 0) + 1;
+  most = Math.max(most, ++now); await wait(q.url.startsWith('/many') ? 60 : 5); now--;
+  if (/\.svg$/.test(q.url)) return html(SVG, 'image/svg+xml');
+  if (/\.(png|ico)$/.test(q.url)) return host === 'bare.test' ? html('no', 'text/html', 404) : html(PNG, 'image/png');
+  if (at === 'app.test/set') { r.setHeader('set-cookie', 'who=ney; Path=/; SameSite=Lax'); return html('<title>Set</title>'); }
+  if (at === 'app.test/mine') return html(`<title>${/who=ney/.test(q.headers.cookie || '') ? 'My board' : 'Welcome, stranger'}</title><link rel="icon" href="/i.svg">`);
+  if (at === 'app.test/private') { r.writeHead(302, { location: 'http://app.test/login?next=private' }); return r.end(); }
+  if (at === 'app.test/login?next=private') return html('<title>Sign in</title>');
+  if (at === 'old.test/') return html(Buffer.from('<html><head><title>Panader\xeda &amp; caf\xe9 <b>x</b></title><link rel="shortcut icon" href="img/i.png"></head>', 'latin1'), 'text/html; charset=iso-8859-1');
+  if (at === 'down.test/x') return html('<title>Server error</title>', 'text/html', 500);
+  if (at === 'bare.test/doc.pdf') return html('%PDF', 'application/pdf');
+  html(`<!doctype html><title>Page ${q.url.slice(1)}</title><link rel="icon" href="/i.svg">`);
+}).listen(P);
+let bad = 0;
+const ok = (c, t, x = '') => { console.log(c ? 'ok  ' : 'FAIL', t, x); if (!c) bad++; };
+const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'pinar-ext-'));
+fs.cpSync(EXT, copy, { recursive: true });
+const man = JSON.parse(fs.readFileSync(`${copy}/manifest.json`)); man.host_permissions = ['<all_urls>']; delete man.optional_host_permissions;
+fs.writeFileSync(`${copy}/manifest.json`, JSON.stringify(man));
+const { ctx, sw, id } = await launch(copy, { extra: [`--host-resolver-rules=MAP *.test 127.0.0.1:${P}`] });
+const errors = []; ctx.on('weberror', e => errors.push(e.error().message));
+await wait(1500);
+const c = await ctx.newPage(); await c.goto('http://app.test/set'); await c.close();
+const side = await ctx.newPage(); await side.setViewportSize({ width: 340, height: 820 }); await side.goto(`chrome-extension://${id}/sidepanel.html`);
+await side.click('.agree'); await wait(1500);
+const win = await side.evaluate(async () => (await chrome.windows.getCurrent()).id), send = m => side.evaluate(m => chrome.runtime.sendMessage(m), { win, ...m });
+const cur = (await send({ op: 'view' })).cur, g = await send({ op: 'newGroup', name: 'Reading', color: 'blue', icon: 'folder', to: { space: cur } }); await wait(300);
+const pins = async () => (await send({ op: 'view' })).spaces[0].items.find(n => n.id === g.id).items, icons = () => side.evaluate(async () => (await chrome.storage.local.get('icons')).icons || {});
+const menu = async t => { await side.locator(`.row[data-id="${g.id}"]`).click({ button: 'right' }); await side.locator('.pop button', { hasText: t }).click(); };
+const paste = async (text, look = true) => { await menu('Paste a list of links'); await side.fill('.pop textarea', text); if (!look) await side.locator('.pop input[name=look]').uncheck({ force: true }); await side.screenshot({ path: 'look-sheet.png' }); await side.click('.pop .ok'); };
+const until = async f => { for (let i = 0; i < 40 && !await f(); i++) await wait(250); return f(); };
+
+const tabs = ctx.pages().length;
+await paste('http://app.test/mine\nhttp://app.test/private\nhttp://old.test/\nhttp://down.test/x\nhttp://bare.test/doc.pdf\n[My name](http://news.test/a)\nhttp://news.test/b');
+ok(await until(async () => (await pins()).at(-1).title === 'Page b'), 'names arrive on their own');
+await until(async () => Object.keys(await icons()).length >= 6);
+const t = Object.fromEntries((await pins()).map(p => [p.url, p.title])), i = await icons();
+ok(t['http://app.test/mine'] === 'My board', 'reads pages with the person’s sign-in', t['http://app.test/mine']);
+ok(t['http://app.test/private'] === 'app.test/private', 'a sign-in form does not become the name');
+ok(t['http://old.test/'] === 'Panadería & café <b>x</b>', 'reads older text encodings', t['http://old.test/']);
+ok(t['http://down.test/x'] === 'down.test/x' && t['http://bare.test/doc.pdf'] === 'bare.test/doc.pdf', 'errors and files keep their address');
+ok(t['http://news.test/a'] === 'My name', 'a name from the list stays');
+ok(/^data:image\/svg/.test(i['http://news.test/a']) && /^data:image\/png/.test(i['http://old.test/']) && /^data:image\/png/.test(i['http://down.test/x']) && !i['http://bare.test/doc.pdf'], 'icons are saved', Object.entries(i).map(([k, v]) => k + ' ' + v.slice(0, 22)).join(' | '));
+ok(hits['news.test/i.svg'] === 1, 'one visit for an icon two pages share');
+ok(ctx.pages().length === tabs, 'no tab was opened');
+await wait(500); ok(await side.locator('.kids img.ic[src^="data:"]').count() === Object.keys(i).length, 'the list shows them');
+await side.locator('.toast', { hasText: 'didn’t give' }).waitFor({ timeout: 12000 }); ok(/^3 pages/.test(await side.locator('.toast').innerText()), 'says how many gave no name', await side.locator('.toast').innerText());
+await side.screenshot({ path: 'looked.png' });
+// Links that were pasted before, from the menu.
+await paste(Array.from({ length: 30 }, (_, k) => `http://many.test/many${k}`).join('\n'), false); await wait(900);
+ok(!hits['many.test/many0'], 'switched off, nothing is visited');
+most = 0; await menu('Get names and icons');
+ok(await until(async () => (await pins()).filter(p => /^Page many/.test(p.title)).length === 30), 'the menu fills in earlier links');
+ok(most <= 6, 'at most six pages at once', most);
+await side.locator('.row', { hasText: 'Page many3' }).first().waitFor();
+await wait(1200); const before = hits['many.test/many0'], seen = hits['news.test/b'];
+await menu('Get names and icons'); await wait(1500);
+ok(hits['many.test/many0'] === before && hits['news.test/b'] === seen, 'what is complete is not visited again');
+await side.reload(); await wait(1000); ok(await side.locator('.kids img.ic[src^="data:"]').count() >= 36, 'icons stay after a reload', `${await side.locator('.kids img.ic[src^="data:"]').count()} of ${Object.keys(await icons()).length}`);
+await side.locator('.row', { hasText: 'Page b' }).locator('.go').first().click(); await wait(1200);
+ok(!(await pins()).find(p => p.url === 'http://news.test/b').fresh, 'opening one works as before');
+await side.bringToFront(); await menu('Delete with its pins'); await wait(300);
+await send({ op: 'addLinks', to: { space: cur }, text: 'http://other.test/z' }); await wait(400);
+await side.locator('[data-do=menuSpace]').click(); await side.locator('.pop button', { hasText: 'Get names and icons' }).click();
+ok(await until(async () => Object.keys(await icons()).join() === 'http://other.test/z'), 'icons of deleted pins are dropped', Object.keys(await icons()).join().slice(0, 200));
+ok(!errors.length, 'no errors', errors.join(' | '));
+await ctx.close(); fs.rmSync(copy, { recursive: true }); console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

@@ -4,9 +4,10 @@
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
-    "test": "npm run test:en && npm run test:es",
+    "test": "npm run test:en && npm run test:es && npm run test:lookup",
     "test:en": "node tests/english.mjs",
     "test:es": "node tests/spanish.mjs",
+    "test:lookup": "node tests/lookup.mjs",
     "build": "sh store/build.sh"
   },
   "devDependencies": {

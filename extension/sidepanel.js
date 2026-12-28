@@ -1,6 +1,7 @@
 import { mount } from './panel.js';
 import { allPins, readBackup } from './core.js';
-import { favicon } from './favicon.js';
+import { favicon, loadIcons, saveIcons } from './favicon.js';
+import { lookup } from './lookup.js';
 import { helper } from './helper.js';
 import { COMMANDS, consent } from './consent.js';
 import { T, locale } from './lang.js';
@@ -34,6 +35,12 @@ const host = {
   welcome: () => chrome.tabs.create({ url: 'welcome.html' }),
   privacy: () => chrome.tabs.create({ url: `privacy.html#${T('en')}` }),
   summary: async (t, signal) => (await help?.summary(t, signal)) || '',
+  // Gets the names and icons of pins that were never opened. They show up as they arrive.
+  lookUp: async pins => lookup(pins, await loadIcons(), async list => {
+    const { spaces } = await send({ op: 'view' }), icons = Object.fromEntries(list.filter(x => x.icon).map(x => [x.url, x.icon]));
+    await saveIcons(icons, allPins({ spaces }).map(p => p.url));
+    await send({ op: 'named', list: list.map(({ id, url, title }) => ({ id, url, title })) });
+  }),
   pick: () => new Promise(done => {
     const f = Object.assign(document.createElement('input'), { type: 'file', accept: '.json,application/json' });
     f.oncancel = () => done(null);
@@ -73,6 +80,8 @@ async function refresh() {
   });
   help?.see({ ...v, pins: allPins({ spaces: v.spaces.filter(s => s.id === v.cur) }) });
 }
+chrome.storage.onChanged.addListener((ch, area) => { if (area === 'local' && ch.icons) loadIcons().then(refresh); });
+await loadIcons();
 chrome.runtime.onMessage.addListener(m => { if (m.changed) refresh(); if (m.say && m.win === win) draw.say(m.say); });
 refresh();
 help = await helper({ send, act: draw.act, redraw: refresh });

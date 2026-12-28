@@ -46,7 +46,7 @@ Choose from 34 illustrated scenes, eight gradients and 27 colors, or enter your 
 
 - **Backup:** save everything to a file and restore it on any computer.
 - **Sync:** keep your spaces the same on your computers through your Google account. It is off until you turn it on.
-- **Paste a list of links:** turn a list of addresses, plain or in Markdown, into pins inside a group.
+- **Paste a list of links:** turn a list of addresses, plain or in Markdown, into pins inside a group, with each page's name and icon.
 - **Recently closed:** every space remembers the tabs you closed in it.
 - **AI on your computer:** where Chrome's built-in model is available, Pinar can group tabs by topic, shorten long names, summarize pages and answer questions about a space.
 

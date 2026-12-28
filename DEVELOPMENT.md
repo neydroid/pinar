@@ -15,7 +15,8 @@ In `extension/`:
 - `sync.js`: turns spaces into small pieces for Chrome's sync storage and merges what other computers changed.
 - `helper.js`: runs the names, sorting and summaries while the sidebar is open.
 - `icons.js`: icons for groups and pins, from Lucide, licensed in `LICENSE-lucide.txt`.
-- `ui.js`, `favicon.js`: small shared helpers.
+- `lookup.js`: gets the names and icons of pasted links by visiting each page once, without a tab. `favicon.js`: the icon to show for a page.
+- `ui.js`: small shared helpers.
 - `panel.js`, `panel.css`: draws the sidebar.
 - `settings.js`: the settings sheet. `welcome.*`: the page shown once after installing.
 - `_locales/`: the name and the short store text in English and Spanish. `lang.js`, `es.js`: the sidebar in Spanish. The English text in the code is the key; a text without Spanish shows in English.
@@ -29,7 +30,7 @@ The store refuses the `key` line in `manifest.json` on a first upload. `store/bu
 The consent text, `privacy.html`, its copy in `docs/index.html` (published with GitHub Pages) and the store's privacy answers have to say the same thing. Change them together.
 
 ## Tests
-`npm install`, `npx playwright install chromium`, then `npm test`. They open a real Chromium window and use the extension in English and in Spanish. The Spanish test needs Chromium in Spanish: on Linux, run it with `LANGUAGE=es`.
+`npm install`, `npx playwright install chromium`, then `npm test`. `tests/lookup.mjs` uses a copy of the extension that may already read pages, because a test cannot answer Chrome's question. They open a real Chromium window and use the extension in English and in Spanish. The Spanish test needs Chromium in Spanish: on Linux, run it with `LANGUAGE=es`.
 
 ## Release
 `npm run build` makes the zip for the Chrome Web Store in `dist/`. The store's images are in `store/images/`, and the README's in `docs/images/`.
