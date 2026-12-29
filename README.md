@@ -9,6 +9,8 @@
   A sidebar for Chrome, in English and Spanish.
 </p>
 
+<p align="center"><a href="https://chromewebstore.google.com/detail/ahbgmfhhhmkkgidofpboppehcpimjebo"><b>Add to Chrome</b></a></p>
+
 <p align="center"><b>English</b> · <a href="README.es.md">Español</a></p>
 
 ## Close a pinned tab. It stays right here.
@@ -52,7 +54,9 @@ Choose from 34 illustrated scenes, eight gradients and 27 colors, or enter your 
 
 ## Install
 
-Pinar needs Chrome 123 or later.
+Install Pinar from the [Chrome Web Store](https://chromewebstore.google.com/detail/ahbgmfhhhmkkgidofpboppehcpimjebo). It needs Chrome 123 or later.
+
+To run it from the code instead:
 
 1. [Download the code](https://github.com/neydroid/pinar/archive/refs/heads/main.zip) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.

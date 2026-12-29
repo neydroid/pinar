@@ -9,6 +9,8 @@
   Una barra lateral para Chrome, en español e inglés.
 </p>
 
+<p align="center"><a href="https://chromewebstore.google.com/detail/ahbgmfhhhmkkgidofpboppehcpimjebo"><b>Agregar a Chrome</b></a></p>
+
 <p align="center"><a href="README.md">English</a> · <b>Español</b></p>
 
 ## Cierra una pestaña fijada. Ahí se queda.
@@ -52,7 +54,9 @@ Elige entre 34 escenas ilustradas, ocho degradados y 27 colores, o escribe tu pr
 
 ## Instalar
 
-Pinar necesita Chrome 123 o posterior.
+Instala Pinar desde la [Chrome Web Store](https://chromewebstore.google.com/detail/ahbgmfhhhmkkgidofpboppehcpimjebo). Necesita Chrome 123 o posterior.
+
+Si prefieres usarla desde el código:
 
 1. [Descarga el código](https://github.com/neydroid/pinar/archive/refs/heads/main.zip) y descomprímelo.
 2. Abre `chrome://extensions` y activa el **Modo de desarrollador**.
