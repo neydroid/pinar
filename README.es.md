@@ -38,7 +38,7 @@ Cada espacio tiene sus propias pestañas, páginas fijadas y estilo. Cambias de 
 
 ## Hazlo tuyo
 
-Elige entre 34 escenas ilustradas, ocho degradados y 27 colores, o escribe tu propio color.
+Elige entre 44 escenas ilustradas, ocho degradados y 27 colores, o escribe tu propio color.
 
 <img src="docs/images/scenes.png" alt="Doce fondos, entre ellos un pinar, una selva, Tikal, un lago con volcán, un estanque koi y una ciudad de noche" width="100%">
 

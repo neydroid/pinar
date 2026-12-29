@@ -38,7 +38,7 @@ Each space has its own tabs, pins and look. Switch with a click or a shortcut.
 
 ## Make it yours
 
-Choose from 34 illustrated scenes, eight gradients and 27 colors, or enter your own color.
+Choose from 44 illustrated scenes, eight gradients and 27 colors, or enter your own color.
 
 <img src="docs/images/scenes.png" alt="Twelve backgrounds, among them a pine grove, a jungle, Tikal, a lake with a volcano, a koi pond and a city at night" width="100%">
 
