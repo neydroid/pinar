@@ -12,7 +12,7 @@ import { COLORS, chromeColor, change, find, insert, pinsIn, groupsIn, makeSpace,
 import { dirty, incoming, outgoing } from './sync.js';
 import { T, Tn, setLang } from './lang.js';
 
-const BUILD = '1.2.0'; // The version in manifest.json. The panel compares the two to spot an old worker still running.
+const BUILD = '1.3.0'; // The version in manifest.json. The panel compares the two to spot an old worker still running.
 
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(console.error);
 

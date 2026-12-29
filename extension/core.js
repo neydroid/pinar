@@ -114,7 +114,7 @@ export function readBackup(text) {
   for (const s of d.spaces) {
     if (!s || typeof s !== 'object') continue;
     const art = str(s.art, 30);
-    spaces.push({ id: id(s.id), name: uniqueName({ spaces }, str(s.name, 60) || 'Space'), color: color(s.color, 'blue'), items: (Array.isArray(s.items) ? s.items : []).flatMap(n => node(n, 0)), ...(/^[a-z]+$/.test(art) ? { art } : {}), ...(s.solid === true ? { solid: true } : {}) });
+    spaces.push({ id: id(s.id), name: uniqueName({ spaces }, str(s.name, 60) || 'Space'), color: color(s.color, 'blue'), items: (Array.isArray(s.items) ? s.items : []).flatMap(n => node(n, 0)), ...(/^[a-z]+$/i.test(art) ? { art } : {}), ...(s.solid === true ? { solid: true } : {}) });
   }
   return spaces.length ? { spaces, saved: d.saved } : { error: T('That backup is empty.') };
 }
